@@ -1,0 +1,28 @@
+{
+  "name": "motorcycle-rpt",
+  "version": "0.1.0",
+  "description": "Local MVP for trusted used-motorcycle repair history and Repair Point Token on XRPL Testnet.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "express",
+    "xrpl",
+    "xaman",
+    "repair-history",
+    "rpt"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "xrpl": "^4.6.0",
+    "xumm-sdk": "^1.11.2"
+  }
+}

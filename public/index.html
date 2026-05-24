@@ -1,0 +1,1521 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>motorcycle-rpt</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f7f6;
+        --surface: #ffffff;
+        --surface-soft: #f8faf9;
+        --surface-tint: #eef6f3;
+        --ink: #16241f;
+        --muted: #60706a;
+        --line: #dce5e0;
+        --line-strong: #c5d4ce;
+        --primary: #16614f;
+        --primary-dark: #0f4539;
+        --primary-soft: #e4f2ed;
+        --blue: #245f83;
+        --ok: #19734d;
+        --warning: #9b650f;
+        --danger: #ad3434;
+        --shadow: 0 16px 38px rgba(21, 38, 31, 0.08);
+        --radius: 8px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+
+      body,
+      input,
+      select,
+      textarea,
+      button {
+        letter-spacing: 0;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(1.18rem, 2vw, 1.55rem);
+        line-height: 1.2;
+      }
+
+      h2 {
+        font-size: 1.15rem;
+        line-height: 1.25;
+      }
+
+      h3 {
+        font-size: 0.98rem;
+      }
+
+      .app-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(14px);
+      }
+
+      .header-inner,
+      .tab-nav,
+      main {
+        width: min(1200px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        min-height: 72px;
+        padding: 10px 0;
+      }
+
+      .brand-block {
+        display: grid;
+        gap: 3px;
+      }
+
+      .subtitle,
+      .muted,
+      .meta {
+        color: var(--muted);
+      }
+
+      .subtitle {
+        font-size: 0.9rem;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 34px;
+        padding: 6px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--muted);
+        font-size: 0.88rem;
+        white-space: nowrap;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--warning);
+      }
+
+      .dot.ok {
+        background: var(--ok);
+      }
+
+      .tab-shell {
+        border-top: 1px solid rgba(220, 229, 224, 0.72);
+      }
+
+      .tab-nav {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 10px 0;
+        scrollbar-width: thin;
+      }
+
+      .tab-button {
+        flex: 0 0 auto;
+        min-height: 38px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.92rem;
+        font-weight: 750;
+        padding: 8px 14px;
+        white-space: nowrap;
+      }
+
+      .tab-button:hover {
+        background: var(--surface-tint);
+        color: var(--primary-dark);
+      }
+
+      .tab-button[aria-selected="true"] {
+        border-color: #b9d8ce;
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 8px 18px rgba(22, 97, 79, 0.18);
+      }
+
+      main {
+        padding: 24px 0 40px;
+      }
+
+      .tab-panel {
+        display: grid;
+        gap: 18px;
+      }
+
+      .tab-panel[hidden] {
+        display: none;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .section-heading p {
+        max-width: 760px;
+        margin-top: 6px;
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+
+      .grid.three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .grid.five {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .card-body {
+        display: grid;
+        gap: 14px;
+        padding: 18px;
+      }
+
+      .flow-card,
+      .stat-card,
+      .status-card,
+      .vehicle-card,
+      .repair-card,
+      .payload-card,
+      .redeem-card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 14px;
+      }
+
+      .flow-card {
+        min-height: 112px;
+        background: var(--surface-soft);
+      }
+
+      .flow-number {
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: var(--primary);
+        color: #fff;
+        font-weight: 850;
+        font-size: 0.82rem;
+        margin-bottom: 10px;
+      }
+
+      .stat-card,
+      .status-card {
+        display: grid;
+        gap: 8px;
+      }
+
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 850;
+        color: var(--primary-dark);
+        line-height: 1;
+      }
+
+      .status-value {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        min-height: 28px;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 0.82rem;
+        font-weight: 800;
+      }
+
+      .status-value.ok,
+      .badge.ok {
+        background: #e6f4ed;
+        color: var(--ok);
+      }
+
+      .status-value.warning,
+      .badge.warning {
+        background: #fff4de;
+        color: var(--warning);
+      }
+
+      .status-value.error,
+      .badge.bad {
+        background: #fae8e8;
+        color: var(--danger);
+      }
+
+      form {
+        display: grid;
+        gap: 12px;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        min-height: 42px;
+        border: 1px solid var(--line-strong);
+        border-radius: 7px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.94rem;
+        padding: 9px 11px;
+        outline: none;
+      }
+
+      textarea {
+        min-height: 96px;
+        resize: vertical;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px rgba(36, 95, 131, 0.14);
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .check-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 42px;
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      .check-row input {
+        width: 18px;
+        min-height: 18px;
+      }
+
+      button {
+        min-height: 42px;
+        border: 0;
+        border-radius: 7px;
+        background: var(--primary);
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 800;
+        padding: 10px 14px;
+      }
+
+      button.secondary {
+        background: var(--blue);
+      }
+
+      button.ghost {
+        border: 1px solid var(--line-strong);
+        background: var(--surface);
+        color: var(--primary-dark);
+      }
+
+      button:hover {
+        filter: brightness(0.97);
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.62;
+      }
+
+      .button-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .button-row > * {
+        flex: 1 1 170px;
+      }
+
+      .stack {
+        display: grid;
+        gap: 14px;
+      }
+
+      .vehicle-list,
+      .repair-list,
+      .payload-box {
+        display: grid;
+        gap: 12px;
+      }
+
+      .vehicle-card,
+      .repair-card,
+      .payload-card {
+        background: #fcfefd;
+      }
+
+      .card-head,
+      .item-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .vehicle-title {
+        display: grid;
+        gap: 5px;
+      }
+
+      .vehicle-id {
+        display: inline-flex;
+        width: fit-content;
+        border-radius: 6px;
+        background: var(--primary-soft);
+        color: var(--primary-dark);
+        font-family: "SFMono-Regular", Consolas, monospace;
+        font-size: 0.78rem;
+        font-weight: 800;
+        padding: 4px 7px;
+        overflow-wrap: anywhere;
+      }
+
+      .meta {
+        font-size: 0.86rem;
+        overflow-wrap: anywhere;
+      }
+
+      .hash {
+        margin-top: 8px;
+        color: #34463f;
+        font-family: "SFMono-Regular", Consolas, monospace;
+        font-size: 0.78rem;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        border-radius: 999px;
+        background: var(--primary-soft);
+        color: var(--primary-dark);
+        font-size: 0.78rem;
+        font-weight: 850;
+        padding: 3px 8px;
+        white-space: nowrap;
+      }
+
+      .notice {
+        min-height: 42px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--muted);
+        padding: 10px 12px;
+        font-size: 0.92rem;
+        overflow-wrap: anywhere;
+      }
+
+      .notice.ok {
+        border-color: #acd8c2;
+        background: #f2fbf6;
+        color: var(--ok);
+      }
+
+      .notice.error {
+        border-color: #e6b4b4;
+        background: #fff7f7;
+        color: var(--danger);
+      }
+
+      .notice.warning {
+        border-color: #eed19a;
+        background: #fff9ec;
+        color: var(--warning);
+      }
+
+      .payload-card a {
+        color: var(--blue);
+        font-weight: 800;
+        overflow-wrap: anywhere;
+      }
+
+      .qr {
+        width: 144px;
+        height: 144px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #fff;
+        margin-top: 10px;
+      }
+
+      .redeem-card {
+        display: grid;
+        gap: 12px;
+        background: linear-gradient(180deg, #ffffff, #f8fbfa);
+      }
+
+      .redeem-points {
+        width: fit-content;
+        border-radius: 999px;
+        background: var(--primary);
+        color: #fff;
+        font-weight: 850;
+        padding: 5px 10px;
+      }
+
+      .empty {
+        border: 1px dashed var(--line-strong);
+        border-radius: var(--radius);
+        color: var(--muted);
+        padding: 16px;
+        text-align: center;
+      }
+
+      @media (max-width: 960px) {
+        .grid,
+        .grid.three,
+        .grid.five {
+          grid-template-columns: 1fr;
+        }
+
+        .flow-card {
+          min-height: auto;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .header-inner,
+        .tab-nav,
+        main {
+          width: min(100% - 22px, 1200px);
+        }
+
+        .header-inner {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 10px;
+          min-height: auto;
+          padding: 12px 0;
+        }
+
+        .tab-nav {
+          gap: 6px;
+          padding: 8px 0 10px;
+        }
+
+        .tab-button {
+          min-height: 36px;
+          padding: 7px 11px;
+        }
+
+        main {
+          padding-top: 18px;
+        }
+
+        .section-heading {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+
+        .card-body {
+          padding: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-block">
+          <h1>二手機車可信維修履歷與 RPT 點數系統</h1>
+          <p class="subtitle">motorcycle-rpt MVP Demo</p>
+        </div>
+        <div class="status-pill" id="healthStatus">
+          <span class="dot" id="healthDot"></span>
+          <span id="healthText">連線中</span>
+        </div>
+      </div>
+      <div class="tab-shell">
+        <nav class="tab-nav" aria-label="主要功能分頁">
+          <button class="tab-button" type="button" data-tab="overview" aria-selected="true">總覽</button>
+          <button class="tab-button" type="button" data-tab="shop" aria-selected="false">車行後台</button>
+          <button class="tab-button" type="button" data-tab="buyer" aria-selected="false">買家查詢</button>
+          <button class="tab-button" type="button" data-tab="wallet" aria-selected="false">車主錢包</button>
+          <button class="tab-button" type="button" data-tab="redeem" aria-selected="false">兌換服務</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="tab-panel" id="tab-overview" data-panel="overview">
+        <div class="section-heading">
+          <div>
+            <h2>總覽 Dashboard</h2>
+            <p>透過 XRPL 驗證維修紀錄可信度，並以 RPT 維修點數鼓勵車主留下可信履歷。</p>
+          </div>
+        </div>
+
+        <div class="grid five">
+          <article class="flow-card">
+            <span class="flow-number">1</span>
+            <h3>建立車輛</h3>
+            <p class="meta">合作車行建立可查詢的車輛履歷入口。</p>
+          </article>
+          <article class="flow-card">
+            <span class="flow-number">2</span>
+            <h3>新增維修紀錄</h3>
+            <p class="meta">維修資料保存在本機 demo-db。</p>
+          </article>
+          <article class="flow-card">
+            <span class="flow-number">3</span>
+            <h3>Hash 驗證</h3>
+            <p class="meta">重新計算 SHA-256 判斷是否被修改。</p>
+          </article>
+          <article class="flow-card">
+            <span class="flow-number">4</span>
+            <h3>發送 RPT</h3>
+            <p class="meta">平台 Issuer 發送維修點數給車主。</p>
+          </article>
+          <article class="flow-card">
+            <span class="flow-number">5</span>
+            <h3>兌換保養</h3>
+            <p class="meta">車主用 500 RPT 兌換免費檢查。</p>
+          </article>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="card-body">
+              <h2>Demo 資料</h2>
+              <div class="grid">
+                <article class="stat-card">
+                  <span class="meta">目前車輛數</span>
+                  <strong class="stat-value" id="dashboardVehicleCount">0</strong>
+                </article>
+                <article class="stat-card">
+                  <span class="meta">維修紀錄數</span>
+                  <strong class="stat-value" id="dashboardRepairCount">0</strong>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h2>系統狀態</h2>
+              <div class="grid">
+                <article class="status-card">
+                  <span class="meta">XRPL Network</span>
+                  <span class="status-value warning" id="xrplStatus">檢查中</span>
+                </article>
+                <article class="status-card">
+                  <span class="meta">Xaman API</span>
+                  <span class="status-value warning" id="xamanStatus">檢查中</span>
+                </article>
+                <article class="status-card">
+                  <span class="meta">Issuer Address</span>
+                  <span class="status-value warning" id="issuerStatus">檢查中</span>
+                </article>
+                <article class="status-card">
+                  <span class="meta">Issuer Secret</span>
+                  <span class="status-value warning" id="issuerSecretStatus">檢查中</span>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-shop" data-panel="shop" hidden>
+        <div class="section-heading">
+          <div>
+            <h2>車行後台</h2>
+            <p>新增車輛、建立可信維修紀錄，並取得買家查詢時會用到的 Vehicle ID。</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="card-body">
+              <h2>新增車輛</h2>
+              <form id="vehicleForm">
+                <label>遮罩車牌
+                  <input name="plateMasked" placeholder="ABC-***" required>
+                </label>
+                <div class="form-row">
+                  <label>品牌
+                    <input name="brand" placeholder="Yamaha" required>
+                  </label>
+                  <label>型號
+                    <input name="model" placeholder="勁戰六代" required>
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label>年份
+                    <input name="year" type="number" min="1900" max="2030" value="2026" required>
+                  </label>
+                  <label>遮罩車主
+                    <input name="ownerNameMasked" placeholder="陳*明" required>
+                  </label>
+                </div>
+                <button type="submit">新增車輛</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h2>新增維修紀錄</h2>
+              <form id="repairForm">
+                <label>Vehicle ID
+                  <select name="vehicleId" id="repairVehicleSelect" required></select>
+                </label>
+                <div class="form-row">
+                  <label>維修日期
+                    <input name="repairDate" type="date" required>
+                  </label>
+                  <label>里程
+                    <input name="mileage" type="number" min="0" placeholder="20000" required>
+                  </label>
+                </div>
+                <label>合作車行
+                  <input name="shopName" value="信任車業 Taipei Trust Moto" required>
+                </label>
+                <label>維修類型
+                  <input name="repairType" placeholder="定期保養" required>
+                </label>
+                <label class="check-row">
+                  <input name="isMajorRepair" type="checkbox">
+                  重大維修
+                </label>
+                <label>維修說明
+                  <textarea name="description" placeholder="更換機油、檢查煞車..." required></textarea>
+                </label>
+                <button type="submit">新增維修紀錄並產生 Hash</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div id="shopNotice" class="notice">等待操作</div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="card-head">
+              <h2>目前車輛列表</h2>
+              <span class="badge" id="vehicleListCount">0 台</span>
+            </div>
+            <div id="vehicleList" class="vehicle-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-buyer" data-panel="buyer" hidden>
+        <div class="section-heading">
+          <div>
+            <h2>買家查詢</h2>
+            <p>輸入 Vehicle ID 查詢維修履歷，並重新計算每筆維修紀錄 hash。</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <form id="buyerForm">
+              <label>Vehicle ID
+                <input name="vehicleId" id="buyerVehicleId" placeholder="veh-demo-001" required>
+              </label>
+              <button type="submit">查詢履歷與驗證</button>
+            </form>
+          </div>
+        </div>
+
+        <div id="buyerNotice" class="notice">等待查詢</div>
+        <div id="buyerSummary"></div>
+        <div id="repairList" class="repair-list"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-wallet" data-panel="wallet" hidden>
+        <div class="section-heading">
+          <div>
+            <h2>車主 RPT 錢包</h2>
+            <p>TrustLine 由車主用 Xaman 簽署；接收 RPT 則由平台 Issuer 從後端直接發送。</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="card-body">
+              <h2>Wallet Address</h2>
+              <form id="walletForm">
+                <label>車主 Wallet Address
+                  <input name="walletAddress" id="walletAddressInput" placeholder="r..." required>
+                </label>
+                <label>發送 RPT 數量
+                  <input name="amount" type="number" min="0.000001" step="0.000001" value="10">
+                </label>
+                <div class="button-row">
+                  <button type="button" id="trustlineButton">建立 RPT TrustLine</button>
+                  <button type="button" id="paymentButton" class="secondary">接收 RPT</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h2>操作說明</h2>
+              <article class="status-card">
+                <span class="badge">TrustLine</span>
+                <p class="meta">車主用 Xaman 簽署 TrustSet，允許接收 RPT Issued Asset。</p>
+              </article>
+              <article class="status-card">
+                <span class="badge">接收 RPT</span>
+                <p class="meta">平台 Issuer 透過後端直接發送點數，不會顯示 QR Code。</p>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div id="walletNotice" class="notice">等待操作</div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="card-body">
+              <h2>TrustLine QR Code</h2>
+              <div id="trustlinePayloadBox" class="payload-box">
+                <div class="empty">尚未建立 TrustLine payload</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <h2>RPT 發送結果</h2>
+              <div id="paymentResultBox" class="payload-box">
+                <div class="empty">尚未發送 RPT</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-redeem" data-panel="redeem" hidden>
+        <div class="section-heading">
+          <div>
+            <h2>RPT 兌換服務</h2>
+            <p>車主花費自己的 RPT 時，必須由車主 Xaman 錢包簽署 Payment。</p>
+          </div>
+        </div>
+
+        <div class="grid">
+          <article class="redeem-card">
+            <div class="item-head">
+              <div>
+                <h2>免費機車保養檢查</h2>
+                <p class="meta">車主可使用 500 RPT 兌換一次合作車行免費保養檢查。</p>
+              </div>
+              <span class="redeem-points">500 RPT</span>
+            </div>
+            <p class="meta">付款者地址使用「車主錢包」分頁中的 Wallet Address。</p>
+            <div class="notice warning" id="redeemWalletPreview">目前付款者地址：尚未輸入</div>
+            <button type="button" id="redeemButton">兌換免費保養檢查</button>
+          </article>
+
+          <div class="card">
+            <div class="card-body">
+              <h2>兌換保養 QR Code</h2>
+              <div id="redeemNotice" class="notice">等待兌換</div>
+              <div id="redeemPayloadBox" class="payload-box">
+                <div class="empty">尚未建立兌換 payload</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const state = {
+        vehicles: [],
+        health: null,
+        activeTab: 'overview',
+        redeemPollId: null,
+        redeemPayloadQr: null,
+        redeemPayloadLink: null
+      };
+
+      const els = {
+        tabButtons: document.querySelectorAll('[data-tab]'),
+        tabPanels: document.querySelectorAll('[data-panel]'),
+        healthDot: document.querySelector('#healthDot'),
+        healthText: document.querySelector('#healthText'),
+        dashboardVehicleCount: document.querySelector('#dashboardVehicleCount'),
+        dashboardRepairCount: document.querySelector('#dashboardRepairCount'),
+        xrplStatus: document.querySelector('#xrplStatus'),
+        xamanStatus: document.querySelector('#xamanStatus'),
+        issuerStatus: document.querySelector('#issuerStatus'),
+        issuerSecretStatus: document.querySelector('#issuerSecretStatus'),
+        vehicleForm: document.querySelector('#vehicleForm'),
+        repairForm: document.querySelector('#repairForm'),
+        repairVehicleSelect: document.querySelector('#repairVehicleSelect'),
+        shopNotice: document.querySelector('#shopNotice'),
+        vehicleList: document.querySelector('#vehicleList'),
+        vehicleListCount: document.querySelector('#vehicleListCount'),
+        buyerForm: document.querySelector('#buyerForm'),
+        buyerVehicleId: document.querySelector('#buyerVehicleId'),
+        buyerNotice: document.querySelector('#buyerNotice'),
+        buyerSummary: document.querySelector('#buyerSummary'),
+        repairList: document.querySelector('#repairList'),
+        walletForm: document.querySelector('#walletForm'),
+        walletAddressInput: document.querySelector('#walletAddressInput'),
+        trustlineButton: document.querySelector('#trustlineButton'),
+        paymentButton: document.querySelector('#paymentButton'),
+        walletNotice: document.querySelector('#walletNotice'),
+        trustlinePayloadBox: document.querySelector('#trustlinePayloadBox'),
+        paymentResultBox: document.querySelector('#paymentResultBox'),
+        redeemButton: document.querySelector('#redeemButton'),
+        redeemNotice: document.querySelector('#redeemNotice'),
+        redeemPayloadBox: document.querySelector('#redeemPayloadBox'),
+        redeemWalletPreview: document.querySelector('#redeemWalletPreview')
+      };
+
+      // tab 切換
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+
+        els.tabButtons.forEach((button) => {
+          button.setAttribute('aria-selected', String(button.dataset.tab === tabName));
+        });
+
+        els.tabPanels.forEach((panel) => {
+          panel.hidden = panel.dataset.panel !== tabName;
+        });
+
+        if (tabName === 'redeem') {
+          updateRedeemWalletPreview();
+        }
+      }
+
+      function initTabs() {
+        els.tabButtons.forEach((button) => {
+          button.addEventListener('click', () => switchTab(button.dataset.tab));
+        });
+      }
+
+      // 共用工具
+      function setNotice(element, message, type = '') {
+        element.className = `notice ${type}`.trim();
+        element.textContent = message;
+      }
+
+      function formData(form) {
+        return Object.fromEntries(new FormData(form).entries());
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;'
+        }[char]));
+      }
+
+      function maskAddress(address) {
+        if (!address) return "尚未輸入";
+        if (address.length <= 12) return address;
+        return `${address.slice(0, 6)}...${address.slice(-5)}`;
+      }
+
+      async function api(path, options = {}) {
+        const response = await fetch(path, {
+          headers: {
+            'Content-Type': 'application/json',
+            ...(options.headers || {})
+          },
+          ...options
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          const error = new Error(data.error || `Request failed: ${response.status}`);
+          error.status = response.status;
+          error.data = data;
+          throw error;
+        }
+
+        return data;
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return;
+          } catch (error) {
+            // Fall through to the textarea fallback for browsers that expose
+            // clipboard APIs but block them in the current context.
+          }
+        }
+
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        textarea.remove();
+      }
+
+      function setStatusPill(element, ok, okText, failText) {
+        element.className = `status-value ${ok ? 'ok' : 'warning'}`;
+        element.textContent = ok ? okText : failText;
+      }
+
+      function payloadStatusText(payload) {
+        if (payload.signed === true) {
+          return '交易狀態：已簽署';
+        }
+
+        if (payload.signed === false && payload.resolved) {
+          return '交易狀態：已取消或拒絕';
+        }
+
+        return '交易狀態：等待簽署';
+      }
+
+      function renderXamanPayload(payload, targetElement, title, statusText) {
+        const qr = payload.refs && payload.refs.qr_png
+          ? `<img class="qr" alt="Xaman QR" src="${payload.refs.qr_png}">`
+          : '';
+        const link = payload.next && payload.next.always
+          ? `<a href="${payload.next.always}" target="_blank" rel="noreferrer">開啟 Xaman Payload</a>`
+          : '<span class="meta">沒有可開啟連結</span>';
+
+        targetElement.innerHTML = `
+          <article class="payload-card">
+            <div class="item-head">
+              <strong>${escapeHtml(title)}</strong>
+              <span class="badge ${payload.signed === true ? 'ok' : 'warning'}">${escapeHtml(payload.transactionStatus || 'pending')}</span>
+            </div>
+            <div class="meta">payload uuid: ${escapeHtml(payload.uuid || 'n/a')}</div>
+            <div class="meta">${escapeHtml(statusText || payloadStatusText(payload))}</div>
+            ${payload.txid ? `<div class="hash">tx hash: ${escapeHtml(payload.txid)}</div>` : ''}
+            <div class="meta">${link}</div>
+            ${qr}
+          </article>
+        `;
+      }
+
+      // 總覽 Dashboard
+      async function loadHealth() {
+        try {
+          const health = await api('/api/health');
+          state.health = health;
+
+          els.healthDot.classList.toggle('ok', health.ok);
+          els.healthText.textContent = health.xamanConfigured && health.issuerConfigured && health.issuerSecretConfigured
+            ? `${health.xrplNetwork}｜RPT ready`
+            : `${health.xrplNetwork}｜需設定 .env`;
+
+          els.xrplStatus.className = 'status-value ok';
+          els.xrplStatus.textContent = health.xrplNetwork || 'testnet';
+          setStatusPill(els.xamanStatus, health.xamanConfigured, '已設定', '未設定');
+          setStatusPill(els.issuerStatus, health.issuerConfigured, '已設定', '未設定');
+          setStatusPill(els.issuerSecretStatus, health.issuerSecretConfigured, '已設定', '未設定');
+        } catch (error) {
+          els.healthDot.classList.remove('ok');
+          els.healthText.textContent = 'API 未連線';
+          [els.xrplStatus, els.xamanStatus, els.issuerStatus, els.issuerSecretStatus].forEach((item) => {
+            item.className = 'status-value error';
+            item.textContent = '無法取得';
+          });
+        }
+      }
+
+      function renderDashboardStats() {
+        const repairCount = state.vehicles.reduce((total, vehicle) => total + Number(vehicle.repairCount || 0), 0);
+        els.dashboardVehicleCount.textContent = String(state.vehicles.length);
+        els.dashboardRepairCount.textContent = String(repairCount);
+      }
+
+      // 車輛功能
+      async function loadVehicles() {
+        const data = await api('/api/vehicles');
+        state.vehicles = data.vehicles || [];
+        renderDashboardStats();
+        renderVehicleSelect();
+        renderVehicleList();
+      }
+
+      function renderVehicleSelect() {
+        els.repairVehicleSelect.innerHTML = '';
+
+        if (!state.vehicles.length) {
+          els.repairVehicleSelect.innerHTML = '<option value="">請先新增車輛</option>';
+          return;
+        }
+
+        state.vehicles.forEach((vehicle) => {
+          const option = document.createElement('option');
+          option.value = vehicle.vehicleId;
+          option.textContent = `${vehicle.vehicleId}｜${vehicle.brand} ${vehicle.model}`;
+          els.repairVehicleSelect.appendChild(option);
+        });
+      }
+
+      function renderVehicleList() {
+        els.vehicleList.innerHTML = '';
+        els.vehicleListCount.textContent = `${state.vehicles.length} 台`;
+
+        if (!state.vehicles.length) {
+          els.vehicleList.innerHTML = '<div class="empty">目前沒有車輛</div>';
+          return;
+        }
+
+        state.vehicles.forEach((vehicle) => {
+          const card = document.createElement('article');
+          card.className = 'vehicle-card';
+          card.innerHTML = `
+            <div class="card-head">
+              <div class="vehicle-title">
+                <strong>${escapeHtml(vehicle.brand)} ${escapeHtml(vehicle.model)}</strong>
+                <span class="vehicle-id">${escapeHtml(vehicle.vehicleId)}</span>
+              </div>
+              <span class="badge">${Number(vehicle.repairCount || 0)} 筆維修</span>
+            </div>
+            <p class="meta">遮罩車牌：${escapeHtml(vehicle.plateMasked)}</p>
+            <p class="meta">車主：${escapeHtml(vehicle.ownerNameMasked)}｜年份：${escapeHtml(vehicle.year)}</p>
+            <div class="button-row">
+              <button type="button" class="ghost" data-copy-id="${escapeHtml(vehicle.vehicleId)}">複製 Vehicle ID</button>
+              <button type="button" class="ghost" data-query-id="${escapeHtml(vehicle.vehicleId)}">帶入買家查詢</button>
+            </div>
+          `;
+          els.vehicleList.appendChild(card);
+        });
+      }
+
+      async function handleVehicleSubmit(event) {
+        event.preventDefault();
+        const submitter = event.submitter;
+        submitter.disabled = true;
+
+        try {
+          const payload = formData(els.vehicleForm);
+          payload.year = Number(payload.year);
+          const data = await api('/api/vehicles', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+
+          setNotice(els.shopNotice, `已新增車輛：${data.vehicle.vehicleId}`, 'ok');
+          els.vehicleForm.reset();
+          els.vehicleForm.year.value = new Date().getFullYear();
+          await loadVehicles();
+        } catch (error) {
+          setNotice(els.shopNotice, error.message, 'error');
+        } finally {
+          submitter.disabled = false;
+        }
+      }
+
+      function initVehicleListActions() {
+        els.vehicleList.addEventListener('click', async (event) => {
+          const copyButton = event.target.closest('[data-copy-id]');
+          const queryButton = event.target.closest('[data-query-id]');
+
+          if (copyButton) {
+            try {
+              await copyText(copyButton.dataset.copyId);
+              setNotice(els.shopNotice, `已複製 Vehicle ID：${copyButton.dataset.copyId}`, 'ok');
+            } catch (error) {
+              setNotice(els.shopNotice, `複製失敗：${error.message}`, 'error');
+            }
+          }
+
+          if (queryButton) {
+            els.buyerVehicleId.value = queryButton.dataset.queryId;
+            switchTab('buyer');
+            setNotice(els.shopNotice, `已帶入買家查詢：${queryButton.dataset.queryId}`, 'ok');
+          }
+        });
+      }
+
+      // 維修功能
+      async function handleRepairSubmit(event) {
+        event.preventDefault();
+        const submitter = event.submitter;
+        submitter.disabled = true;
+
+        try {
+          const payload = formData(els.repairForm);
+          const vehicleId = payload.vehicleId;
+          payload.mileage = Number(payload.mileage);
+          payload.isMajorRepair = els.repairForm.isMajorRepair.checked;
+          delete payload.vehicleId;
+
+          const data = await api(`/api/vehicles/${encodeURIComponent(vehicleId)}/repairs`, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+
+          setNotice(els.shopNotice, `已新增維修紀錄：${data.repair.repairId}`, 'ok');
+          els.repairForm.repairType.value = '';
+          els.repairForm.description.value = '';
+          await loadVehicles();
+        } catch (error) {
+          setNotice(els.shopNotice, error.message, 'error');
+        } finally {
+          submitter.disabled = false;
+        }
+      }
+
+      // 查詢驗證
+      function renderBuyerSummary(vehicle, allValid) {
+        els.buyerSummary.innerHTML = `
+          <article class="card">
+            <div class="card-body">
+              <div class="card-head">
+                <div>
+                  <h2>${escapeHtml(vehicle.brand)} ${escapeHtml(vehicle.model)}</h2>
+                  <p class="meta">${escapeHtml(vehicle.vehicleId)}｜${escapeHtml(vehicle.plateMasked)}｜${escapeHtml(vehicle.ownerNameMasked)}</p>
+                </div>
+                <span class="badge ${allValid ? 'ok' : 'bad'}">${allValid ? '全部驗證成功' : '部分紀錄驗證失敗'}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderRepairResults(vehicle, verification) {
+        const verifyMap = new Map((verification.results || []).map((result) => [result.repairId, result]));
+        els.repairList.innerHTML = '';
+
+        if (!vehicle.repairs || !vehicle.repairs.length) {
+          els.repairList.innerHTML = '<div class="empty">這台車尚無維修紀錄</div>';
+          return;
+        }
+
+        vehicle.repairs.forEach((repair) => {
+          const result = verifyMap.get(repair.repairId);
+          const valid = Boolean(result && result.valid);
+          const storedHash = result ? result.storedHash : repair.hash;
+          const recalculatedHash = result ? result.recalculatedHash : 'n/a';
+          const card = document.createElement('article');
+          card.className = 'repair-card';
+          card.innerHTML = `
+            <div class="item-head">
+              <div>
+                <strong>${escapeHtml(repair.repairDate)}｜${escapeHtml(repair.repairType)}</strong>
+                <p class="meta">${escapeHtml(repair.shopName)}｜${escapeHtml(repair.mileage)} km｜${repair.isMajorRepair ? '重大維修' : '一般維修'}</p>
+              </div>
+              <span class="badge ${valid ? 'ok' : 'bad'}">${valid ? '驗證成功' : '驗證失敗'}</span>
+            </div>
+            <p>${escapeHtml(repair.description)}</p>
+            <div class="hash">stored hash: ${escapeHtml(storedHash || 'n/a')}</div>
+            <div class="hash">recalculated hash: ${escapeHtml(recalculatedHash || 'n/a')}</div>
+          `;
+          els.repairList.appendChild(card);
+        });
+      }
+
+      async function handleBuyerSearch(event) {
+        event.preventDefault();
+        const submitter = event.submitter;
+        submitter.disabled = true;
+        els.buyerSummary.innerHTML = '';
+        els.repairList.innerHTML = '';
+
+        try {
+          const vehicleId = els.buyerVehicleId.value.trim();
+          const vehicleData = await api(`/api/vehicles/${encodeURIComponent(vehicleId)}`);
+          const verification = await api(`/api/vehicles/${encodeURIComponent(vehicleId)}/verify`);
+          const verificationResults = verification.results || [];
+          const allValid = Boolean(verification.valid && verificationResults.every((result) => result.valid));
+
+          renderBuyerSummary(vehicleData.vehicle, allValid);
+          renderRepairResults(vehicleData.vehicle, verification);
+          setNotice(
+            els.buyerNotice,
+            allValid ? '全部驗證成功' : '部分紀錄驗證失敗',
+            allValid ? 'ok' : 'error'
+          );
+        } catch (error) {
+          if (error.status === 404) {
+            setNotice(els.buyerNotice, '查無此 Vehicle ID', 'warning');
+            els.buyerSummary.innerHTML = '';
+            els.repairList.innerHTML = '<div class="empty">請確認 Vehicle ID 是否正確。</div>';
+          } else {
+            setNotice(els.buyerNotice, error.message || '查詢失敗', 'error');
+            els.repairList.innerHTML = '<div class="empty">查詢過程發生錯誤。</div>';
+          }
+        } finally {
+          submitter.disabled = false;
+        }
+      }
+
+      // TrustLine
+      async function handleTrustline() {
+        els.trustlineButton.disabled = true;
+
+        try {
+          const payload = formData(els.walletForm);
+          els.trustlinePayloadBox.innerHTML = '';
+          const data = await api('/api/create-trustline-payload', {
+            method: 'POST',
+            body: JSON.stringify({ walletAddress: payload.walletAddress })
+          });
+
+          renderXamanPayload(data.payload, els.trustlinePayloadBox, 'TrustLine QR Code', payloadStatusText(data.payload));
+          setNotice(els.walletNotice, `已建立 TrustLine payload：${data.payload.uuid}`, 'ok');
+        } catch (error) {
+          setNotice(els.walletNotice, error.message, 'error');
+        } finally {
+          els.trustlineButton.disabled = false;
+        }
+      }
+
+      // RPT 發送
+      function renderPaymentResult(payment) {
+        els.paymentResultBox.innerHTML = `
+          <article class="payload-card">
+            <div class="item-head">
+              <strong>RPT 已發送成功</strong>
+              <span class="badge ok">XRPL Testnet</span>
+            </div>
+            <div class="meta">${escapeHtml(payment.amount)} ${escapeHtml(payment.currency || 'RPT')} → ${escapeHtml(payment.receiverAddress)}</div>
+            <div class="hash">tx hash: ${escapeHtml(payment.txHash)}</div>
+          </article>
+        `;
+      }
+
+      async function handleSendRpt() {
+        els.paymentButton.disabled = true;
+
+        try {
+          const payload = formData(els.walletForm);
+          els.paymentResultBox.innerHTML = '';
+          const data = await api('/api/send-rpt', {
+            method: 'POST',
+            body: JSON.stringify({
+              receiverAddress: payload.walletAddress,
+              amount: payload.amount,
+              vehicleId: els.buyerVehicleId.value || undefined
+            })
+          });
+
+          renderPaymentResult(data);
+          setNotice(els.walletNotice, 'RPT 已發送成功', 'ok');
+        } catch (error) {
+          setNotice(els.walletNotice, error.message, 'error');
+          els.paymentResultBox.innerHTML = '<div class="empty">RPT 尚未發送成功。</div>';
+        } finally {
+          els.paymentButton.disabled = false;
+        }
+      }
+
+      function updateRedeemWalletPreview() {
+        const walletAddress = els.walletAddressInput.value.trim();
+        setNotice(els.redeemWalletPreview, `目前付款者地址：${maskAddress(walletAddress)}`, walletAddress ? '' : 'warning');
+
+        if (walletAddress && els.redeemNotice.textContent.includes('車主地址無效')) {
+          setNotice(els.redeemNotice, '等待兌換');
+        }
+      }
+
+      // RPT 兌換
+      function stopRedeemPolling() {
+        if (state.redeemPollId) {
+          window.clearInterval(state.redeemPollId);
+          state.redeemPollId = null;
+        }
+      }
+
+      function renderRedeemPayload(payload) {
+        if (payload.refs && payload.refs.qr_png) {
+          state.redeemPayloadQr = payload.refs.qr_png;
+        }
+
+        if (payload.next && payload.next.always) {
+          state.redeemPayloadLink = payload.next.always;
+        }
+
+        const displayPayload = {
+          ...payload,
+          refs: payload.refs || (state.redeemPayloadQr ? { qr_png: state.redeemPayloadQr } : undefined),
+          next: payload.next || (state.redeemPayloadLink ? { always: state.redeemPayloadLink } : undefined)
+        };
+        const successText = '兌換成功，可至合作車行使用免費保養檢查';
+
+        renderXamanPayload(
+          displayPayload,
+          els.redeemPayloadBox,
+          '兌換保養 QR Code',
+          payload.signed === true ? successText : payloadStatusText(payload)
+        );
+      }
+
+      function startRedeemPolling(uuid) {
+        stopRedeemPolling();
+        let attempts = 0;
+
+        state.redeemPollId = window.setInterval(async () => {
+          attempts += 1;
+
+          try {
+            const data = await api(`/api/payload/${encodeURIComponent(uuid)}`);
+            renderRedeemPayload(data.payload);
+
+            if (data.payload.signed === true) {
+              setNotice(els.redeemNotice, '兌換成功，可至合作車行使用免費保養檢查', 'ok');
+              stopRedeemPolling();
+            } else if (data.payload.resolved && data.payload.signed === false) {
+              setNotice(els.redeemNotice, '兌換未完成或已取消', 'error');
+              stopRedeemPolling();
+            } else if (attempts >= 120) {
+              setNotice(els.redeemNotice, '兌換 payload 仍在等待簽署', 'warning');
+              stopRedeemPolling();
+            }
+          } catch (error) {
+            setNotice(els.redeemNotice, error.message, 'error');
+            stopRedeemPolling();
+          }
+        }, 3000);
+      }
+
+      async function handleRedeemMaintenance() {
+        els.redeemButton.disabled = true;
+
+        try {
+          const payload = formData(els.walletForm);
+          els.redeemPayloadBox.innerHTML = '';
+          state.redeemPayloadQr = null;
+          state.redeemPayloadLink = null;
+          stopRedeemPolling();
+
+          const data = await api('/api/create-redeem-maintenance-payload', {
+            method: 'POST',
+            body: JSON.stringify({
+              userAddress: payload.walletAddress,
+              amount: '500'
+            })
+          });
+
+          renderRedeemPayload(data.payload);
+          startRedeemPolling(data.payload.uuid);
+          setNotice(els.redeemNotice, `已建立兌換 payload：${data.payload.uuid}`, 'ok');
+        } catch (error) {
+          setNotice(els.redeemNotice, error.message, 'error');
+          els.redeemPayloadBox.innerHTML = '<div class="empty">尚未建立兌換 payload</div>';
+        } finally {
+          els.redeemButton.disabled = false;
+        }
+      }
+
+      function bindEvents() {
+        els.vehicleForm.addEventListener('submit', handleVehicleSubmit);
+        els.repairForm.addEventListener('submit', handleRepairSubmit);
+        els.buyerForm.addEventListener('submit', handleBuyerSearch);
+        els.trustlineButton.addEventListener('click', handleTrustline);
+        els.paymentButton.addEventListener('click', handleSendRpt);
+        els.redeemButton.addEventListener('click', handleRedeemMaintenance);
+        els.walletAddressInput.addEventListener('input', updateRedeemWalletPreview);
+        initVehicleListActions();
+      }
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        initTabs();
+        bindEvents();
+        els.repairForm.repairDate.valueAsDate = new Date();
+        els.vehicleForm.year.value = new Date().getFullYear();
+        updateRedeemWalletPreview();
+
+        await loadHealth();
+        try {
+          await loadVehicles();
+        } catch (error) {
+          setNotice(els.shopNotice, error.message, 'error');
+        }
+      });
+    </script>
+  </body>
+</html>

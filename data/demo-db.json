@@ -1,0 +1,102 @@
+{
+  "vehicles": [
+    {
+      "vehicleId": "veh-mpjft5q4-9e2178",
+      "plateMasked": "TTT-123",
+      "brand": "SYM",
+      "model": "MMBCU",
+      "year": 2022,
+      "ownerNameMasked": "王*會",
+      "createdAt": "2026-05-24T07:09:40.540Z"
+    },
+    {
+      "vehicleId": "veh-mpj7f8g0-2b003b",
+      "plateMasked": "MNO-123",
+      "brand": "SYM",
+      "model": "Jet SL",
+      "year": 2024,
+      "ownerNameMasked": "王*華",
+      "createdAt": "2026-05-24T03:14:53.952Z"
+    },
+    {
+      "vehicleId": "veh-demo-001",
+      "plateMasked": "ABC-***",
+      "brand": "Yamaha",
+      "model": "勁戰六代",
+      "year": 2022,
+      "ownerNameMasked": "陳*明",
+      "createdAt": "2026-04-01T08:00:00.000Z"
+    },
+    {
+      "vehicleId": "veh-demo-002",
+      "plateMasked": "XYZ-***",
+      "brand": "Kymco",
+      "model": "Racing S 150",
+      "year": 2021,
+      "ownerNameMasked": "林*婷",
+      "createdAt": "2026-05-01T02:20:00.000Z"
+    }
+  ],
+  "repairs": [
+    {
+      "repairId": "repair-mpjfvojy-3f1a8b",
+      "vehicleId": "veh-mpjft5q4-9e2178",
+      "repairDate": "2026-05-24",
+      "shopName": "信任車業 Taipei Trust Moto",
+      "repairType": "車頭損毀",
+      "description": "定期保養",
+      "mileage": 10000,
+      "isMajorRepair": true,
+      "createdAt": "2026-05-24T07:11:38.254Z",
+      "hash": "94649671e0f7cc667fee4b3cdd684e23dd94c44020bff79569bf17e7e4706b16"
+    },
+    {
+      "repairId": "repair-mpj7i2rj-c4c5cf",
+      "vehicleId": "veh-mpj7f8g0-2b003b",
+      "repairDate": "2026-05-24",
+      "shopName": "信任車業 Taipei Trust Moto",
+      "repairType": "定期保養",
+      "description": "換輪胎",
+      "mileage": 20001,
+      "isMajorRepair": true,
+      "createdAt": "2026-05-24T03:17:06.559Z",
+      "hash": "3a1b9611aa67a99a9f50cd61566ba193e6f51d7d5f04e49b1ad01087813ec5f7"
+    },
+    {
+      "repairId": "repair-demo-001",
+      "vehicleId": "veh-demo-001",
+      "repairDate": "2026-04-12",
+      "shopName": "信任車業 Taipei Trust Moto",
+      "repairType": "定期保養",
+      "description": "更換機油、齒輪油，檢查煞車皮與胎壓。",
+      "mileage": 18420,
+      "isMajorRepair": false,
+      "createdAt": "2026-04-12T09:30:00.000Z",
+      "hash": "1d400b3161b261dd09565da6b38828703ff2503c1268bb965bfe56725ea33e82"
+    },
+    {
+      "repairId": "repair-demo-002",
+      "vehicleId": "veh-demo-001",
+      "repairDate": "2026-05-03",
+      "shopName": "信任車業 Taipei Trust Moto",
+      "repairType": "煞車系統維修",
+      "description": "更換前輪煞車皮並清潔卡鉗，試車確認制動正常。",
+      "mileage": 19110,
+      "isMajorRepair": false,
+      "createdAt": "2026-05-03T14:10:00.000Z",
+      "hash": "50e78448b795533149c0792df10b0f462cc01bc7a43b64a5897b9a03dbc9a217"
+    },
+    {
+      "repairId": "repair-demo-003",
+      "vehicleId": "veh-demo-002",
+      "repairDate": "2026-05-10",
+      "shopName": "安心車業 Taichung Moto Care",
+      "repairType": "輪胎更換",
+      "description": "一般保養，無事故紀錄。",
+      "mileage": 15680,
+      "isMajorRepair": false,
+      "createdAt": "2026-05-10T10:45:00.000Z",
+      "hash": "80e082810f184411c08d116d3e0a55d22c93a423d6349377dcdae3fd5d206590"
+    }
+  ]
+}
